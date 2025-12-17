@@ -11,18 +11,19 @@ import {
 } from "react-native";
 import axios from "axios";
 import { router } from "expo-router";
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-
+  const {login} = useAuth();
   const handleLogin = async () => {
     setError("");
 
     try {
       const response = await axios.post(
-        "http://localhost:8000/api/v1/users/login",
+        "https://site--expense-backend-server-node--6nwx9nhdyvdc.code.run/api/v1/users/login",
         {
           email,
           password,
@@ -30,6 +31,9 @@ export default function LoginScreen() {
       );
 
       console.log("Login response:", response.data);
+      const token = response.data.token;
+      await login(token);
+      console.log(token)
 
       // TEMP: just navigate to app
       router.replace("/");
